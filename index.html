@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saidakhmad Nuriddinov · Software Engineer</title>
+  <meta name="description" content="Saidakhmad Nuriddinov, a software engineer in Seoul working on web applications and autonomous driving simulations.">
+  <link rel="icon" href="data:,">
+  <script>
+    const page = document.documentElement;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const themeKey = 'saidakhmad.theme';
+    let preference;
+    try {
+      const saved = localStorage.getItem(themeKey);
+      if (saved === 'light' || saved === 'dark') preference = saved;
+    } catch { /* Private browsing can restrict storage. */ }
+    // Open a night preview without overwriting the visitor's saved theme.
+    if (location.hash === '#dark') preference = 'dark';
+    function setTheme() {
+      page.dataset.theme = preference || (system.matches ? 'dark' : 'light');
+    }
+    setTheme();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #eef0f9;
+      --paper: #fff;
+      --ink: #191a31;
+      --secondary: #54576d;
+      --accent: #6048c8;
+      --line: #e4e5ef;
+      --chip: #f5f5fb;
+      --focus: #5945da;
+      --shadow: #25205518;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #0e1020;
+      --paper: #1b1d32;
+      --ink: #f5f4ff;
+      --secondary: #c0c1d7;
+      --accent: #bbaaff;
+      --line: #393c58;
+      --chip: #292c45;
+      --focus: #c8bbff;
+      --shadow: #0004;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: clamp(12px, 3vw, 32px);
+      display: grid;
+      place-items: center;
+      background: var(--page);
+      color: var(--ink);
+      font: 1rem/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 540px);
+      min-width: 0;
+      background: var(--paper);
+      border-radius: 26px;
+      box-shadow: 0 24px 64px -12px var(--shadow), 0 4px 14px var(--shadow);
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .cover { position: relative; background: #a296e2; }
+    canvas { display: block; image-rendering: pixelated; }
+    #skyline { width: 100%; height: auto; min-height: 124px; object-fit: cover; object-position: 60%; }
+    .content { padding: 0 clamp(18px, 6vw, 34px) 32px; }
+    .details, .place, li, .actions, button, .actions a {
+      display: flex;
+      align-items: center;
+    }
+    .details { position: relative; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    #portrait {
+      width: clamp(84px, 23vw, 112px);
+      height: auto;
+      margin-top: clamp(-56px, -11.5vw, -42px);
+      border: 5px solid var(--paper);
+      border-radius: 50%;
+      background: #d8d1ff;
+    }
+    .place {
+      color: var(--secondary);
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      line-height: 1.4;
+      font-size: .855rem;
+      padding-top: 7px;
+    }
+    .city { display: inline-flex; align-items: center; gap: 4px; }
+    time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    time:not(:empty)::before { content: "·"; margin-right: 7px; }
+    h1, p, ul { margin: 0; }
+    h1 { font-size: clamp(1.52rem, 6.6vw, 2.1rem); line-height: 1.15; letter-spacing: -.045em; }
+    .role { font-size: 1.1rem; font-weight: 600; color: var(--accent); margin-top: 4px; }
+    .bio { margin-top: 16px; color: var(--secondary); text-wrap: pretty; }
+    ul { display: flex; flex-wrap: wrap; gap: 9px; padding: 0; margin: 21px 0 26px; }
+    li {
+      background: var(--chip);
+      padding: 8px 13px;
+      border-radius: 10px;
+      gap: 8px;
+      font-size: .9rem;
+      font-weight: 550;
+    }
+    svg { flex-shrink: 0; }
+    .actions { gap: 12px; border-top: 1px solid var(--line); padding-top: 24px; }
+    button, .actions a {
+      color: inherit;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      min-height: 50px;
+      min-width: 50px;
+      justify-content: center;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    #switch {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: #fffffff2;
+      color: #262342;
+      box-shadow: 0 2px 10px #31266520;
+    }
+    [data-theme="dark"] #switch { background: #222342ee; color: #ffe39c; }
+    [data-theme="light"] .sun, [data-theme="dark"] .moon { display: none; }
+    #copy {
+      flex: 1;
+      gap: 10px;
+      padding: 8px;
+      background: var(--ink);
+      color: var(--paper);
+      border-color: transparent;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .actions a:hover { background: var(--chip); border-color: var(--secondary); }
+    #copy:hover { background: var(--accent); }
+    #switch:hover { box-shadow: 0 0 0 3px #ffffff70; }
+    #manual { text-align: center; font-size: .9rem; margin-top: 14px; }
+    #manual a { color: var(--accent); user-select: all; }
+    [hidden] { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      button, a { transition: transform .16s ease, background-color .16s ease; }
+      button:active, .actions a:active { transform: scale(.96); }
+    }
+    @media (max-width: 460px) {
+      main { border-radius: 20px; }
+      .content { padding-bottom: 22px; }
+      .place { font-size: .78rem; gap: 4px; }
+      ul { gap: 6px; margin: 17px 0 20px; }
+      li { font-size: .81rem; padding: 7px 9px; gap: 6px; }
+      .actions { gap: 8px; padding-top: 18px; }
+      .actions a { min-width: 46px; }
+      #switch { top: 10px; right: 10px; }
+    }
+    @media (max-width: 385px) {
+      .place { max-width: 145px; }
+      time:not(:empty)::before { content: none; }
+      li { padding: 6px; gap: 4px; }
+      li svg { width: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-labelledby="name">
+    <div class="cover">
+      <canvas id="skyline" width="270" height="92" aria-hidden="true"></canvas>
+      <button id="switch" type="button" aria-label="Dark mode" aria-pressed="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="moon" d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>
+          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        </svg>
+      </button>
+    </div>
+    <div class="content">
+      <div class="details">
+        <canvas id="portrait" width="32" height="32" aria-hidden="true"></canvas>
+        <p class="place">
+          <span class="city">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>
+            </svg>
+            Seoul, South Korea
+          </span>
+          <time id="clock"></time>
+        </p>
+      </div>
+      <h1 id="name">Saidakhmad Nuriddinov</h1>
+      <p class="role">Software Engineer</p>
+      <p class="bio">I build web apps and train virtual cars to park. On race weekends, you’ll find me watching Formula 1.</p>
+      <ul aria-label="Technical skills" role="list">
+        <li>
+          <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="24" height="24" rx="4" fill="#3178c6"/>
+            <path fill="white" d="M4 10h9v2H9.7v9H7.3v-9H4zm17 3c-1.5-1.3-4.3-1.6-4.3 0 0 1.8 5.3 1.5 5.3 5 0 3.4-4.6 4-7.6 2.4V18c2.1 1.6 5.1 1.7 5.1.1 0-1.7-5.2-1.6-5.2-5 0-3.2 3.9-4.1 6.7-2.7Z"/>
+          </svg>
+          TypeScript
+        </li>
+        <li>
+          <svg width="21" height="21" viewBox="-12 -12 24 24" fill="none" stroke="#149eca" stroke-width="1.3" aria-hidden="true">
+            <circle r="2" fill="#149eca" stroke="none"/><ellipse rx="11" ry="4.3"/><ellipse rx="11" ry="4.3" transform="rotate(60)"/><ellipse rx="11" ry="4.3" transform="rotate(120)"/>
+          </svg>
+          React
+        </li>
+        <li>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#3776ab" fill-rule="evenodd" d="M12 1C7 1 6 2 6 5v1h6v1H5C2 7 1 9 1 12s1 5 4 5h.5v-2a4 4 0 0 1 4-4H15q3 0 3-3V5q0-4-6-4ZM9 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/>
+            <path fill="#f6be33" fill-rule="evenodd" transform="rotate(180 12 12)" d="M12 1C7 1 6 2 6 5v1h6v1H5C2 7 1 9 1 12s1 5 4 5h.5v-2a4 4 0 0 1 4-4H15q3 0 3-3V5q0-4-6-4ZM9 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/>
+          </svg>
+          Python
+        </li>
+      </ul>
+      <div class="actions">
+        <button id="copy" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g id="sheets"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></g>
+            <path id="check" d="m4 12 5 5L20 6" style="display:none"/>
+          </svg>
+          <span aria-live="polite">Copy email</span>
+        </button>
+        <a href="https://github.com/Saidakhmad77" aria-label="GitHub profile" title="GitHub">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .8a11.5 11.5 0 0 0-3.63 22.41c.58.1.79-.25.79-.56v-2.18c-3.22.7-3.89-1.36-3.89-1.36-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.71 1.26 3.37.96.11-.75.41-1.26.74-1.55-2.57-.29-5.27-1.28-5.27-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.51-1.47.12-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.28 5.69.42.36.79 1.06.79 2.15v3.21c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/>
+          </svg>
+        </a>
+        <a href="https://www.linkedin.com/in/saidahmad77" aria-label="LinkedIn profile" title="LinkedIn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2Zm2 8h3v10H5zm1.5-5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 1 0 0-3.6ZM10 9h3v1.4C15 7.6 20 8 20 13v6h-3v-5c0-3.4-4-3.1-4 .1V19h-3Z"/>
+          </svg>
+        </a>
+      </div>
+      <p id="manual" role="status" hidden>Copy this address manually<br><a href="mailto:lionuz669@gmail.com">lionuz669@gmail.com</a></p>
+    </div>
+  </main>
+  <script>
+    // Each character is one pixel. The canvas scales without smoothing.
+    function drawPortrait() {
+      const ctx = document.querySelector('#portrait').getContext('2d');
+      const palette = {
+        k: '#201d35', h: '#36324e', l: '#524768', s: '#ffcb9f',
+        t: '#e39678', b: '#faac92', v: '#7761da', p: '#a797ff', w: '#fff5eb'
+      };
+      const pixels = [
+        '............kk....kk............',
+        '..........kkhhkkkkhhkk..........',
+        '........kkhhhhhllhhhhhk.........',
+        '......kkhhllhhhhhhhhhkkk........',
+        '.....khhllhhhhhhhhhhhhhhk.......',
+        '......khhhhhkhhhhkhhhhhhhk......',
+        '.....khhhhhkkhhhkkkhhhkhhk......',
+        '.....khhhhkktkhktttkkhkwhk......',
+        '.....khhhksssktsssssskkkkk......',
+        '.....kkhkkkssssskskkkksskk......',
+        '.....khhktsssssssssssssskk......',
+        '......khkkkkkkkksskkkkkkkk......',
+        '.....ttkkkssssskkkkssssskk......',
+        '....ksskkksskkwkskkskkwskk......',
+        '....ktstsksskkwkskkskkwskk......',
+        '.....kttskssssskstksssssk.......',
+        '......kksskkkkkssstkkkkk........',
+        '.......kssbbsssssssssbsk........',
+        '........ktssssskkkksssk.........',
+        '.........kktsssssssskk..........',
+        '........kkkkttsssstkkk..........',
+        '......kkvvkkkttkkkkkvvkk........',
+        '.....kvppvvkttttsskkvvpvk.......',
+        '.....kvvvvkvksssskvkvvvk.......',
+        '....kkkkvvvvkvkkkkvkvvvvkk......',
+        '..kkvvvkkvvvkvvvvkvvvkkvvkk....',
+        '.kvvvvvvvkkkkkvvkkkkkvvvvvvk...',
+        'kvvvvkvvvvwvvvkkvvwvvvvkvvvvk..',
+        'kvvvvkvvvvwvvvvvvvwvvvvkvvvvvk.',
+        'kvvvvkvvvvwvvvvvvvwvvvvkvvvvvk.'
+      ];
+      pixels.forEach((row, y) => [...row].forEach((pixel, x) => {
+        if (palette[pixel]) {
+          ctx.fillStyle = palette[pixel];
+          ctx.fillRect(x, y + 2, 1, 1);
+        }
+      }));
+    }
+
+    function drawSeoul(night) {
+      const ctx = document.querySelector('#skyline').getContext('2d');
+      const color = (day, dark) => night ? dark : day;
+      function rect(x, y, w, h, paint) {
+        ctx.fillStyle = paint;
+        ctx.fillRect(x, y, w, h);
+      }
+      // A fixed seed keeps the buildings in place when the time of day changes.
+      let seed = 37;
+      function random(limit) {
+        seed = (seed * 16807) % 2147483647;
+        return Math.floor(seed / 2147483647 * limit);
+      }
+      const sky = ctx.createLinearGradient(0, 0, 0, 70);
+      sky.addColorStop(0, color('#8687e5', '#13173e'));
+      sky.addColorStop(.4, color('#deb1ec', '#3a3983'));
+      sky.addColorStop(.75, color('#ffb499', '#7852ad'));
+      sky.addColorStop(1, color('#ffdf9c', '#e585ac'));
+      rect(0, 0, 270, 92, sky);
+      if (night) {
+        for (let i = 1; i <= 80; i++) {
+          const x = (i * 97) % 270, y = (i * i * 19) % 47;
+          rect(x, y, 1, 1, '#eae2ffba');
+          if (i % 13 === 0) {
+            rect(x - 1, y, 3, 1, '#ffffea');
+            rect(x, y - 1, 1, 3, '#ffffea');
+          }
+        }
+      }
+      const light = color('#fff6c8', '#fff7df');
+      const radius = night ? 11 : 15;
+      const centerY = night ? 24 : 44;
+      for (let y = -radius; y <= radius; y++) {
+        const half = Math.round(Math.sqrt(radius ** 2 - y ** 2));
+        if (night) {
+          // Cut a second circle out of the upper right to taper both tips.
+          for (let x = -half; x <= half; x++) {
+            if ((x - 5) ** 2 + (y + 4) ** 2 > 10.5 ** 2) {
+              rect(119 + x, centerY + y, 1, 1, light);
+            }
+          }
+        } else {
+          rect(119 - half, centerY + y, half * 2 + 1, 1, light);
+        }
+      }
+      const cloud = color('#ffe2d5b3', '#aba0fa45');
+      for (const [x, y, w] of [[-9, 19, 55], [51, 28, 27], [136, 16, 29], [150, 37, 24], [219, 31, 57], [82, 45, 26]]) {
+        rect(x, y, w, 2, cloud);
+        rect(x + 5, y - 2, w - 13, 2, cloud);
+        rect(x + 9, y - 4, Math.floor(w / 3), 2, cloud);
+        rect(x + w + 3, y + 1, 6, 1, cloud);
+      }
+      const ridge = color('#a475af', '#443779');
+      const ink = color('#443d7c', '#191837');
+      const hill = color('#7860a2', '#302859');
+      for (let x = 0; x < 270; x++) {
+        const far = Math.round(50 + 4 * Math.sin(x / 7) - 6 * Math.cos(x / 33)) + random(2);
+        rect(x, far, 1, 76 - far, ridge);
+        const near = Math.min(66, 42 + Math.floor(Math.abs(x - 191) * .52), 45 + Math.floor(x * .35), 51 + Math.floor((270 - x) * .4)) + random(3);
+        rect(x, near, 1, 76 - near, hill);
+      }
+      // N Seoul Tower on Namsan.
+      rect(190, 9, 1, 35, ink);
+      rect(189, 17, 3, 5, ink);
+      rect(189, 26, 3, 18, ink);
+      rect(187, 40, 7, 4, ink);
+      rect(186, 21, 9, 5, ink);
+      rect(185, 22, 11, 2, ink);
+      rect(186, 23, 9, 1, light);
+      rect(190, 27, 1, 13, color('#ffb899', '#fa7ddb'));
+      rect(190, 8, 1, 2, '#ff7765');
+      for (const [base, paint] of [[71, color('#655292', '#252151')], [77, ink]]) {
+        for (let x = -3; x < 270;) {
+          const width = 4 + random(10);
+          const height = 5 + random(14) + (x < 60 || x > 215 ? random(15) : 0);
+          const top = base - height;
+          rect(x, top, width, height, paint);
+          rect(x + 2, top - 2, width - 4, 2, paint);
+          rect(x, top, 1, height, '#ffb89159');
+          for (let y = top + 2; y < base; y += 3) {
+            for (let col = 2; col < width - 1; col += 3) {
+              if (random(5) < (night ? 3 : 1)) rect(x + col, y, 1, 1, color('#ffceb5', '#ffdc90'));
+            }
+          }
+          x += width + random(3);
+        }
+      }
+      // River, reflected light and bridge.
+      rect(0, 77, 270, 15, color('#927aca', '#353775'));
+      for (let i = 0; i < 210; i++) {
+        const x = random(270), y = 77 + random(15);
+        const reflection = Math.abs(x - 119) < random(31);
+        rect(x, y, 1 + random(9), 1, reflection ? color('#ffbe9f', '#cabaff') : color('#d2a3e6', '#6762b1'));
+      }
+      rect(0, 78, 270, 2, ink);
+      for (let x = 0; x < 270; x += 23) {
+        rect(x, 80, 5, 6, ink);
+        rect(x - 2, 80, 9, 2, ink);
+        rect(x + 2, 74, 1, 4, ink);
+        rect(x + 2, 74, 2, 1, light);
+        rect(x + 3, 86, 4, 1, '#ffc38d');
+      }
+    }
+
+    const toggle = document.querySelector('#switch');
+    function render() {
+      setTheme();
+      const dark = page.dataset.theme === 'dark';
+      toggle.setAttribute('aria-pressed', String(dark));
+      toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      drawSeoul(dark);
+    }
+    toggle.addEventListener('click', () => {
+      if (location.hash === '#dark') location.hash = '';
+      preference = page.dataset.theme === 'dark' ? 'light' : 'dark';
+      render();
+      try { localStorage.setItem(themeKey, preference); } catch { /* Keep in memory. */ }
+    });
+    system.addEventListener('change', render);
+    render();
+    drawPortrait();
+
+    const clock = document.querySelector('#clock');
+    const seoul = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit'
+    });
+    function updateClock() {
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = seoul.format(now);
+      setTimeout(updateClock, 60000 - now.getTime() % 60000);
+    }
+    updateClock();
+
+    const copy = document.querySelector('#copy');
+    const manual = document.querySelector('#manual');
+    const address = manual.querySelector('a');
+    let reset;
+    let copying = false;
+    function showCopied(success) {
+      copy.querySelector('span').textContent = success ? 'Copied!' : 'Copy email';
+      document.querySelector('#sheets').style.display = success ? 'none' : '';
+      document.querySelector('#check').style.display = success ? '' : 'none';
+    }
+    copy.addEventListener('click', async () => {
+      if (copying) return;
+      copying = true;
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(address.textContent);
+        manual.hidden = true;
+        showCopied(true);
+        reset = setTimeout(() => showCopied(false), 2400);
+      } catch {
+        showCopied(false);
+        manual.hidden = false;
+        const range = document.createRange();
+        range.selectNodeContents(address);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      } finally {
+        copying = false;
+      }
+    });
+  </script>
+</body>
+</html>
